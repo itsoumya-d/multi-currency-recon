@@ -132,6 +132,66 @@ print(f"Ledger balanced: {is_balanced} (Debits: {debits}, Credits: {credits})")
 
 ---
 
+## Star-Schema Modeling & Analytical KPI Aggregation Engine
+
+Dimensional analytical modeling and multi-level KPI aggregation engine for financial, e-commerce, and multi-channel performance intelligence. Ingests star-schema dimension tables (`DimProduct`, `DimChannel`, `DimDate`) and transactional fact tables (`FactSales`), calculating Net Sales, COGS, Contribution Margin, and Margin Ratios with mathematical total rollup parity across dimension hierarchies.
+
+### Key Capabilities
+
+- **Star-Schema Dimensional Ingestion**: Validates referential integrity across product, channel, and temporal dimension foreign keys.
+- **Contribution Margin Measurement**: Evaluates Net Sales (`Gross - Discounts - Returns`), Gross Profit (`Net - COGS`), and Contribution Margin (`Gross Profit - Marketing Cost`) at slice and consolidated levels.
+- **Hierarchical Rollup Parity**: Guaranteed invariant where the sum of partitioned channel or category slice totals strictly equals consolidated global totals without floating point divergence.
+
+### Usage Example
+
+```python
+from multi_currency_recon import (
+    DimChannel,
+    DimDate,
+    DimProduct,
+    FactSales,
+    StarSchemaKPIEngine,
+)
+
+# 1. Initialize engine and register dimension records
+engine = StarSchemaKPIEngine()
+engine.register_product(DimProduct(product_id="prod-01", sku="BAG-LTH-01", category="Leather Goods", unit_cost=45.0, target_margin=0.45))
+engine.register_channel(DimChannel(channel_id="chan-01", name="Online Direct", channel_type="e-commerce"))
+engine.register_date(DimDate(date_key="2026-11-29", year=2026, quarter=4, month=11))
+
+# 2. Ingest transactional sales facts
+facts = [
+    FactSales(
+        fact_id="fact-101",
+        product_id="prod-01",
+        channel_id="chan-01",
+        date_key="2026-11-29",
+        units_sold=4,
+        gross_sales=400.0,
+        discounts=40.0,
+        returns=0.0,
+        cogs=180.0,
+        marketing_cost=60.0,
+    )
+]
+engine.ingest_facts(facts)
+
+# 3. Calculate enterprise KPI summary
+kpi = engine.calculate_global_kpis()
+print(f"Net Sales: {kpi.net_sales}, Contribution Margin: {kpi.contribution_margin}, CM Ratio: {kpi.contribution_margin_ratio:.1%}")
+
+# 4. Verify total rollup parity across dimension partitions
+is_consistent, global_cm, slice_sum_cm = engine.verify_hierarchical_rollup_parity()
+print(f"Hierarchical Parity: {is_consistent} (Global CM: {global_cm}, Slice Sum: {slice_sum_cm})")
+```
+
+### Operational Limits
+
+- Fact table ingestion evaluates referential integrity in-memory; distributed warehouse sync requires batch partitioning or upstream staging validation.
+- Currency denomination across facts assumes single reporting currency alignment prior to KPI aggregation.
+
+---
+
 ## 5. Operational Limitations & Scope
 
 - **High-Latency Corridors**: Settlements arriving outside the configured window trigger an unmatched break alert for audit review.
