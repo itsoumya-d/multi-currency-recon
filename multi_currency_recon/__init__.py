@@ -8,6 +8,13 @@ from .models import (
 )
 from .reconciler import ReconciliationEngine
 from .benchmark import BenchmarkComparison, run_reconciliation_benchmark
+from .pipeline import (
+    BatchPipelineResult,
+    BatchSettlementPipeline,
+    CircuitBreakerOpenError,
+    PartitionMetric,
+    PipelineConfig,
+)
 from .star_schema_kpi import (
     DimChannel,
     DimDate,
@@ -25,6 +32,11 @@ __all__ = [
     "ReconciliationEngine",
     "BenchmarkComparison",
     "run_reconciliation_benchmark",
+    "BatchPipelineResult",
+    "BatchSettlementPipeline",
+    "CircuitBreakerOpenError",
+    "PartitionMetric",
+    "PipelineConfig",
     "DimChannel",
     "DimDate",
     "DimProduct",
