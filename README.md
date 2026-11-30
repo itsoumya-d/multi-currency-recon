@@ -192,13 +192,62 @@ print(f"Hierarchical Parity: {is_consistent} (Global CM: {global_cm}, Slice Sum:
 
 ---
 
-## 5. Operational Limitations & Scope
+## 5. Batch Settlement Pipeline & SRE Reliability Monitor
+
+For high-concurrency payment clearing environments, `BatchSettlementPipeline` partitions large multi-currency batches into worker execution chunks, evaluates execution latency against target Service Level Objectives (SLOs), and provides an automatic circuit breaker protecting downstream clearing networks against cascading service degradation.
+
+### Key Capabilities
+
+- **Deterministic Chunk Partitioning**: Splits bulk transaction volumes into configured partition boundaries (`chunk_size`) with zero item leakage.
+- **SRE Latency Tracking (P95/P99)**: Tracks execution percentiles and compares total elapsed time against target SLO budgets (`slo_latency_target_ms`).
+- **Automated Circuit Breaker**: Trips to `OPEN` status when transaction error rates breach defined failure thresholds or downstream service errors spike.
+- **Item Conservation Invariant**: Enforces strict mathematical accounting where total processed volume strictly equals matched, unmatched, and discrepancy counts.
+
+### Runnable Example
+
+```python
+from multi_currency_recon import (
+    BatchSettlementPipeline,
+    PipelineConfig,
+    Transaction,
+)
+
+# 1. Initialize pipeline with strict SLO and error thresholds
+config = PipelineConfig(
+    chunk_size=100,
+    slo_latency_target_ms=250.0,
+    circuit_breaker_error_threshold=0.20,
+)
+pipeline = BatchSettlementPipeline(config)
+
+# 2. Process high-volume multi-currency batch
+result = pipeline.process_batch(
+    batch_id="BATCH-2026-EU-01",
+    internal_txs=internal_records,
+    external_txs=clearing_records,
+    rates={"USD": 1.0, "EUR": 1.08, "GBP": 1.25},
+)
+
+# 3. Inspect SLO compliance and circuit breaker state
+print(f"Processed: {result.processed_count}, Matched: {result.matched_count}")
+print(f"P95 Latency: {result.p95_latency_ms} ms, SLO Met: {result.slo_met}")
+print(f"Circuit Breaker Status: {result.circuit_breaker_status}")
+```
+
+### Operational Limits
+
+- In-process chunk partitioning coordinates memory-bounded concurrency; cross-cluster horizontal scaling requires upstream queue partitioning (e.g., Kafka / SQS).
+- Circuit breaker state is tracked per pipeline instance; distributed consensus across multi-node clusters requires external cache synchronization (e.g., Redis).
+
+---
+
+## 6. Operational Limitations & Scope
 
 - **High-Latency Corridors**: Settlements arriving outside the configured window trigger an unmatched break alert for audit review.
 - **Multi-Hop FX Conversions**: Triangular currency arbitrage conversions require corridor route metadata for precise spread decomposition.
 
 ---
 
-## 6. License
+## 7. License
 
 MIT
