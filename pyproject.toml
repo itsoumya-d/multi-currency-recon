@@ -17,3 +17,6 @@ test = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+multi_currency_recon = ["rubric.json"]

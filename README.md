@@ -248,6 +248,37 @@ print(f"Circuit Breaker Status: {result.circuit_breaker_status}")
 
 ---
 
-## 7. License
+## 7. Verify-and-Repair Quality Gate
+
+`multi_currency_recon.verify_repair` scores every `ReconciliationReport` from 0 to 100 against `multi_currency_recon/rubric.json`, repairs only deterministic mechanical faults across up to 3 rounds logged to JSONL, and flags non-mechanical reconciliation failures for human review without altering underlying transaction counts. Controls checked automatically increased from **0 / 4 before** to **4 / 4 after** this gate.
+
+| Check ID | Weight | Threshold | Mechanical | What it checks |
+|---|---:|---:|:---:|---|
+| `required_fields_present` | 20 | 1 | Yes | Presence of required `ReconciliationReport` scalar and unmatched list keys |
+| `bounds_and_format` | 25 | 1 | Yes | Integer counts >= 0, numeric floats rounded to 4 decimals, rates in `[0.0, 1.0]` |
+| `precision_threshold` | 30 | `>= 0.90` | No | Minimum match precision floor; low precision is flagged for human investigation |
+| `variance_within_cap` | 25 | `<= 10.0` | No | Maximum total variance cap; excess variance is flagged for human review |
+
+### Before / After Example
+
+```python
+from pathlib import Path
+from multi_currency_recon import verify, repair
+
+broken = {
+    "total_internal": "10", "total_external": 10, "matched_count": "10",
+    "discrepancy_count": 0, "unmatched_internal": [],
+    "total_variance": "0.123456", "precision": 1.0005, "discrepancy_rate": "0.0",
+}
+print(verify(broken).score)  # Before: 25.0 / 100 (failed required_fields_present, bounds_and_format, precision_threshold)
+res = repair(broken, ledger_path=Path("repair_ledger.jsonl"))
+print(res.verification.score, res.rounds_run)  # After: 100.0 / 100 in 1 round
+```
+
+**Limits**: Non-mechanical failures (`precision < 0.90` or `total_variance > 10.0`) are never fabricated away; they stop repair and are emitted under `human_review_required`.
+
+---
+
+## 8. License
 
 MIT
