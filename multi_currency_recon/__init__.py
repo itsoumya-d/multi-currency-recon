@@ -23,6 +23,14 @@ from .star_schema_kpi import (
     KPISummary,
     StarSchemaKPIEngine,
 )
+from .verify_repair import (
+    CheckResult,
+    RepairResult,
+    VerificationResult,
+    load_rubric,
+    repair,
+    verify,
+)
 
 __all__ = [
     "Transaction",
@@ -43,4 +51,10 @@ __all__ = [
     "FactSales",
     "KPISummary",
     "StarSchemaKPIEngine",
+    "CheckResult",
+    "RepairResult",
+    "VerificationResult",
+    "load_rubric",
+    "verify",
+    "repair",
 ]

@@ -1,0 +1,34 @@
+{
+  "pass_threshold": 80,
+  "max_rounds": 3,
+  "checks": [
+    {
+      "id": "required_fields_present",
+      "description": "All ReconciliationReport summary keys and unmatched lists are present with valid scalar or list types.",
+      "weight": 20,
+      "threshold": 1,
+      "mechanical": true
+    },
+    {
+      "id": "bounds_and_format",
+      "description": "Numeric fields are parsed (not strings), rounded to 4 decimals, and rates stay within [0.0, 1.0].",
+      "weight": 25,
+      "threshold": 1,
+      "mechanical": true
+    },
+    {
+      "id": "precision_threshold",
+      "description": "Reconciliation match precision meets the minimum operational floor (>= 0.90).",
+      "weight": 30,
+      "threshold": 0.90,
+      "mechanical": false
+    },
+    {
+      "id": "variance_within_cap",
+      "description": "Aggregate clearing variance remains within acceptable tolerance cap (<= 10.0).",
+      "weight": 25,
+      "threshold": 10.0,
+      "mechanical": false
+    }
+  ]
+}
