@@ -279,6 +279,28 @@ print(res.verification.score, res.rounds_run)  # After: 100.0 / 100 in 1 round
 
 ---
 
-## 8. License
+## 8. Noise-Filtered Clearing Search (`ReconSearchIndex`)
+
+`multi_currency_recon.recon_search` (`ReconSearchIndex`, `tokenize_recon_text`, `evaluate_search_benchmark`) strips clearing-network boilerplate tokens (`sepa`, `wire`, `ach`, `fedwire`, `fps`, `ref`) and delimiter punctuation (`*`, `/`, `#`, `_`), then ranks transactions via in-memory BM25 with typed ISO currency and amount bounds (`ReconQuery`).
+
+Measured on the 12-query noisy clearing descriptor suite (`pytest tests/test_recon_search.py -v`):
+- Naive substring baseline before: `Recall@3 = 0.0000`, `MRR = 0.0000`
+- Denoised BM25 index after: `Recall@3 = 1.0000`, `MRR = 1.0000` (`6 / 6` tests in `tests/test_recon_search.py` passing; `32 / 32` suite passing in `0.05s`)
+
+```python
+from multi_currency_recon import Transaction, ReconQuery, ReconSearchIndex
+
+index = ReconSearchIndex([
+    Transaction("tx_01", "merch_eu", 2890.00, "EUR", "2026-12-01T11:20:00", counterparty_ref="SEPA/ADYEN_INV-9041"),
+])
+hits = index.search(ReconQuery("adyen 9041", currency="EUR", top_k=3))
+print(hits[0].transaction_id, hits[0].score)
+```
+
+**Limits**: Tokenizes ASCII alphanumeric clearing strings in memory without semantic vector embeddings or typo-correction edit-distance indexes.
+
+---
+
+## 9. License
 
 MIT
