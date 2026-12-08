@@ -31,6 +31,17 @@ from .verify_repair import (
     repair,
     verify,
 )
+from .recon_search import (
+    JudgedQuery,
+    ReconQuery,
+    ReconSearchIndex,
+    SearchEvalSummary,
+    SearchHit,
+    evaluate_search_benchmark,
+    load_judged_queries,
+    naive_substring_search,
+    tokenize_recon_text,
+)
 
 __all__ = [
     "Transaction",
@@ -57,4 +68,13 @@ __all__ = [
     "load_rubric",
     "verify",
     "repair",
+    "JudgedQuery",
+    "ReconQuery",
+    "ReconSearchIndex",
+    "SearchEvalSummary",
+    "SearchHit",
+    "evaluate_search_benchmark",
+    "load_judged_queries",
+    "naive_substring_search",
+    "tokenize_recon_text",
 ]
